@@ -209,6 +209,7 @@ src/
   scripts/beats.ts, lib/beats.ts    # walkBeats: the beat walk the three explainer slides share (timer, freeze on a click or an arrow, the observer at 0.3, the reduced-motion rest, the teardown); arrowBeat, its key map, is the pure half
   data/papers/{index,rl-bhrp}.ts    # PAPER_DATA (values, figures, the homepage line, thumb); RL-BHRP's Table 2, window, reproduction series, and VALUES — every figure its prose prints, as the string it prints
   lib/mathml.ts                     # the one MathML letter fix: fixMathVariants for lib/equations.ts, rehypeMathVariants for every .md
+  lib/obsidian.ts                   # remarkObsidian: a writing piece in Obsidian's markdown (callouts, ==highlights==, # headings) as the site's forms; WRITING_DIR
   data/profile.ts                   # ALL résumé content: name, roles, rolesSub, phd, bio, researchInterests, timeline (roles, each naming its organisation), publications, organisations, projects + inProgress, awards, contact
   data/experienceMarks.ts           # /experience's marks: each organisation's logo as a 24 x 24 pixel matrix, transcribed from the logo file it names, with the logo's colours by role; the independent panel's is computed
   lib/experience.ts                 # /experience's pure half: orgPeriod (an organisation's span from its roles), chartRows (the independent panel's mark, from RL-BHRP's wealth), runs (a mark's rows as rects)
@@ -677,10 +678,15 @@ might have lots of writings"*.
 - **A quote's source is the paragraph straight after it that opens with the source's name in bold**, styled by
   position (right-set, in mono) so the markdown stays plain; the favourite quotes are written so.
 - **A quote that opens with `####` is an aside**, not a quote: a boxed note, upright, the heading its label, and no
-  source after it. An Obsidian callout (`> [!property] The math: …`) converts to one (`> #### The math: …`); a
-  `[!quote]` callout converts to a quote and its bold source. **A highlight is `<mark>`** (an Obsidian `==…==`),
-  drawn as the research routes' underline. Both are by position or by element in `pages/writing/[...slug].astro`,
-  never a class; *My Trading Philosophy* uses both.
+  source after it. **A highlight is `<mark>`**, drawn as the research routes' underline. Both are by position or by
+  element in `pages/writing/[...slug].astro`, never a class.
+- **A piece may be written in Obsidian's markdown**, copied from the vault as it is with frontmatter added, because
+  the owner drafts there. `remarkObsidian` (`lib/obsidian.ts`, writing files only) turns it into the forms above at
+  build time: a callout (`> [!property] Title`) into an aside, a `[!quote]`/`[!cite]` into a quote and its source,
+  `==…==` into `<mark>`, every heading one level down when the file has an h1, and the blogs vault's `[!info]` post
+  header, where it opens the file, away. `tests/fixtures/obsidian/` is the contract: the Obsidian file renders byte
+  for byte as the same piece in the site's forms. *My Trading Philosophy* is its vault file, unedited. Not converted
+  yet: embeds (`![[…]]`) and math-notes' end markers (`.qed`).
 
 ## Papers are files
 
@@ -784,8 +790,8 @@ compiles and checks at build time. The file holds the prose; everything else has
   hold, its delay and `place()`'s mark.
 - **Inert everywhere else, by construction.** `remarkPaperSyntax` adds remark-directive's syntax only while a
   paper is parsed, so a `:word` or a `:::` line in /writing is never a directive (`remarkPaper.ts`'s header;
-  the spec compares a writing file and a file of directive-like text both ways). The one plugin that is not
-  paper-only is the MathML letter fix (*Stack*).
+  the spec compares a writing file and a file of directive-like text both ways). Two plugins are not paper-only:
+  the MathML letter fix, on every file (*Stack*), and `remarkObsidian`, on writing files only (*Writing is markdown*).
 - The chain is spelled once, in `lib/paperMarkdown/index.ts`; the spec runs it inside Astro's own order, and
   its header says which rule above keeps each pass it leaves out (smartypants, shiki, heading ids, rehype-raw)
   from reaching what the plugins check.

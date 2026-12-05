@@ -5,6 +5,7 @@ import type { RehypePlugins, RemarkPlugins } from 'astro';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { rehypeMathVariants } from '../mathml';
+import { remarkObsidian } from '../obsidian';
 import { rehypePaper } from './rehypePaper';
 import { PAPERS_DIR } from './names';
 import { remarkPaper, remarkPaperSyntax, type PaperData, type PaperRecord, type PaperReport } from './remarkPaper';
@@ -33,7 +34,8 @@ export function markdownPlugins(papers: Record<string, PaperData>, publications:
   remarkPlugins: RemarkPlugins; rehypePlugins: RehypePlugins;
 } {
   return {
-    remarkPlugins: [remarkPaperSyntax, remarkMath, [remarkPaper, { papers, publications }]],
+    // remarkObsidian is the writing pieces' (lib/obsidian.ts), as remarkPaper is the papers': each reads only its own files.
+    remarkPlugins: [remarkPaperSyntax, remarkMath, [remarkPaper, { papers, publications }], remarkObsidian],
     // output: 'mathml' is the load-bearing option (astro.config.mjs says why); the letter fix runs on every file.
     rehypePlugins: [[rehypeKatex, { output: 'mathml' }], rehypeMathVariants, rehypePaper],
   };
