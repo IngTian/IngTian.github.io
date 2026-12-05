@@ -75,7 +75,22 @@ export interface WritingEntry {
  *  an inline formula is read as symbols, not as words. */
 export function bodyWords(html: string): number {
   // An entity is dropped, not spaced: inside a word (don&#x27;t) it would split it, and alone (&#x26;) it is no word.
-  return countWords(html.replace(/<math\b[\s\S]*?<\/math>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&[#\w]+;/g, ''));
+  return countWords(withoutMaths(html).replace(/<math\b[\s\S]*?<\/math>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&[#\w]+;/g, ''));
+}
+
+/** `html` with every KaTeX formula cut out whole: its MathML and, on a writing piece, the nested spans of its HTML
+ *  layout, whose letters and digits would otherwise count as words (lib/paperMarkdown's rehypeMaths). */
+function withoutMaths(html: string): string {
+  const open = /<span class="katex"[ >]/g, tag = /<(\/?)span\b[^>]*>/g;
+  let out = '', at = 0;
+  for (let m; (m = open.exec(html)); ) {
+    out += `${html.slice(at, m.index)} `;
+    tag.lastIndex = m.index;
+    let depth = 0;
+    for (let t; (t = tag.exec(html)); ) if ((depth += t[1] ? -1 : 1) === 0) break;
+    at = open.lastIndex = depth === 0 ? tag.lastIndex : html.length;
+  }
+  return out + html.slice(at);
 }
 
 /**

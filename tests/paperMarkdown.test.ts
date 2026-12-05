@@ -387,6 +387,17 @@ describe('any other markdown file', () => {
     expect((await render(md, WRITING_PATH)).html).toBe((await render(md, WRITING_PATH, false)).html);
   });
 
+  // The owner's call (lib/paperMarkdown's rehypeMaths): a writing piece reads in KaTeX's HTML; everything else keeps
+  // MathML alone, which the research routes' notation and figures read by structure.
+  it('sets a writing piece\'s maths in KaTeX\'s HTML with its MathML kept for screen readers; any other file in MathML alone', async () => {
+    const md = 'Over $\\sqrt{N}$.';
+    const piece = (await render(md, WRITING_PATH)).html, other = (await render(md, '/site/src/content/elsewhere/x.md')).html;
+    expect(piece).toContain('<span class="katex-html" aria-hidden="true">');
+    expect(piece).toContain('<span class="katex-mathml"><math');
+    expect(other).toContain('<span class="katex"><math');
+    expect(other).not.toContain('katex-html');
+  });
+
   it('gets the MathML letter fix too, so \\mathbb{R} is ℝ in every engine', async () => {
     const md = 'Over $\\mathbb{R}^N$.';
     expect((await render(md, WRITING_PATH, false)).html).toContain('mathvariant="double-struck"');

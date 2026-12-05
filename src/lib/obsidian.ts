@@ -19,7 +19,8 @@ export const WRITING_DIR = 'src/content/writing';
 
 interface Node { type: string; value?: string; depth?: number; children?: Node[]; data?: { hName?: string } }
 
-const isWriting = (file: unknown) => ((file as { path?: string }).path ?? '').includes(`/${WRITING_DIR}/`);
+/** A file under WRITING_DIR is a writing piece. */
+export const isWriting = (file: unknown) => ((file as { path?: string }).path ?? '').includes(`/${WRITING_DIR}/`);
 const CALLOUT = /^\[!([\w-]+)\][+-]?[ \t]*/;
 const text = (value: string): Node => ({ type: 'text', value });
 const textOf = (n: Node): string => n.value ?? (n.children ?? []).map(textOf).join('');

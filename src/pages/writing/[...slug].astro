@@ -7,6 +7,8 @@
 // banner, the body, and at its foot the pieces either side of it in date order, as the index's cards.
 import { getCollection, render } from 'astro:content';
 import '../../styles/writing.css';
+// KaTeX's stylesheet and the fonts it declares, which a browser fetches only for a page that sets maths (see the body's rules)
+import 'katex/dist/katex.min.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Cover from '../../components/writing/Cover.astro';
 import PieceCard from '../../components/writing/PieceCard.astro';
@@ -148,12 +150,13 @@ const { Content } = await render(entry);
   .wp-body :global(:is(th, td):last-child) { padding-right: 0; }
   .wp-body :global(thead th) { font-weight: 600; color: var(--ink-1); border-bottom: 1px solid rgba(var(--hairline-rgb), 0.35); }
 
-  /* Maths is build-time MathML: inline in its paragraph; a display (`$$`) scrolls in its own box wherever it sits, in
-     the body, a list, a quote or a footnote. Flush left, not centred: centred in a scroll box, an overflow's left half
-     cannot be reached. */
-  .wp-body :global(math) { color: var(--ink-1); }
-  .wp-body :global(.katex:has(> math[display='block'])) { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0.3em 0; }
-  .wp-body :global(math[display='block']) { font-size: 1.1em; }
+  /* Maths is KaTeX's HTML, TeX's own layout in KaTeX's fonts (lib/paperMarkdown's rehypeMaths; the owner's call,
+     "katex reads better"), with a hidden MathML copy for screen readers. 1.1em, not KaTeX's 1.21: Computer Modern's
+     x-height is about 0.9 of Georgia's. A display (`$$`) scrolls in its own box wherever it sits, in the body, a list,
+     a quote or a footnote; a line too wide for it starts at its left edge, so all of it can be reached. Its space above
+     is the body's own rhythm, and KaTeX's margin below it goes. */
+  .wp-body :global(.katex) { font-size: 1.1em; color: var(--ink-1); }
+  .wp-body :global(.katex-display) { margin-bottom: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0.3em 0; }
 
   /* GFM footnotes: the marks, and the notes under a hairline at the foot, in the page's sans. */
   .wp-body :global(sup) { font-size: 0.7em; line-height: 0; }

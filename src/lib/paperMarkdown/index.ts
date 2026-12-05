@@ -5,7 +5,7 @@ import type { RehypePlugins, RemarkPlugins } from 'astro';
 import rehypeKatex from 'rehype-katex';
 import remarkMath from 'remark-math';
 import { rehypeMathVariants } from '../mathml';
-import { remarkObsidian } from '../obsidian';
+import { isWriting, remarkObsidian } from '../obsidian';
 import { rehypePaper } from './rehypePaper';
 import { PAPERS_DIR } from './names';
 import { remarkPaper, remarkPaperSyntax, type PaperData, type PaperRecord, type PaperReport } from './remarkPaper';
@@ -27,6 +27,15 @@ export function checkedReport(file: string, frontmatter: unknown, pageOwns: (id:
   return report as PaperReport;
 }
 
+/** KaTeX, by file. A writing piece gets its HTML, TeX's own layout in KaTeX's fonts (the owner's call, 2026-12-05,
+ *  "katex reads better": the browser's MathML left a gap after every root and set a root under a fraction against its
+ *  rule), with the MathML kept beside it for screen readers; every other file gets MathML alone, the load-bearing
+ *  option (CLAUDE.md, *Stack*). */
+function rehypeMaths() {
+  const html = rehypeKatex({ output: 'htmlAndMathml' }), mathml = rehypeKatex({ output: 'mathml' });
+  return (tree: Parameters<typeof html>[0], file: Parameters<typeof html>[1]) => (isWriting(file) ? html : mathml)(tree, file);
+}
+
 /** `papers` is each paper's computed values and figures, by publication slug, and `publications` the records
  *  (profile.ts) a paper quotes its abstract from. Both are passed as options, not imported by the plugin, so they
  *  are part of Astro's config digest and a changed number or record re-renders the paper. */
@@ -36,7 +45,7 @@ export function markdownPlugins(papers: Record<string, PaperData>, publications:
   return {
     // remarkObsidian is the writing pieces' (lib/obsidian.ts), as remarkPaper is the papers': each reads only its own files.
     remarkPlugins: [remarkPaperSyntax, remarkMath, [remarkPaper, { papers, publications }], remarkObsidian],
-    // output: 'mathml' is the load-bearing option (astro.config.mjs says why); the letter fix runs on every file.
-    rehypePlugins: [[rehypeKatex, { output: 'mathml' }], rehypeMathVariants, rehypePaper],
+    // rehypeMaths: MathML, the load-bearing option, but for a writing piece's KaTeX HTML; the letter fix runs on every file.
+    rehypePlugins: [rehypeMaths, rehypeMathVariants, rehypePaper],
   };
 }

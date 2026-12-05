@@ -137,6 +137,13 @@ rather than add.
   megabyte of `KaTeX_*` webfonts, a third downloaded family. MathML ships static `<math>` with zero client JS,
   CSS or fonts. `katex` stays a devDependency. `lib/equations.ts` holds the same guarantee for `.astro`, and
   `tests/equations.test.ts` asserts it.
+  - **Except a writing piece, which is set in KaTeX's HTML** (`htmlAndMathml`, by `rehypeMaths` in the chain): the
+    browser's MathML left a gap after every root and set a root in a denominator against its fraction rule, and the
+    owner, shown the essay both ways, chose KaTeX ("katex reads better", 2026-12-05). The piece page imports
+    `katex.min.css`; a page with maths fetches only the KaTeX woff2 it sets (83 KB for *My Trading Philosophy*), and
+    `dist` carries every KaTeX face in three formats (~1.1 MB, never fetched). The MathML copy stays, for screen
+    readers. The research routes stay MathML: their notation and figures read its structure.
+    `tests/paperMarkdown.test.ts` holds the split.
   - **The MathML letter fix runs on every markdown file**, as `rehypeMathVariants` in `lib/mathml.ts` right
     after rehype-katex: Chrome honours no `mathvariant` but "normal", so `\mathcal`/`\mathbb` letters become
     Unicode letters, by the same table `fixMathVariants` uses for `lib/equations.ts`. The table's keys
