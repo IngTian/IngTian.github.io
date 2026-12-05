@@ -84,6 +84,13 @@ describe('bodyWords', () => {
     const math = '<span class="katex"><math><semantics><mi>x</mi><annotation encoding="application/x-tex">x + y</annotation></semantics></math></span>';
     expect(bodyWords(`<h2>Two words</h2><p>Over ${math} the <em>real</em> line, don&#x27;t &#x26; go.</p>`)).toBe(8);
   });
+
+  it('leaves out a writing piece\'s KaTeX HTML too: its nested spans of letters and digits are maths, not words', () => {
+    const katex = '<span class="katex"><span class="katex-mathml"><math><mi>x</mi></math></span><span class="katex-html" '
+      + 'aria-hidden="true"><span class="base"><span class="mord mathnormal">x</span><span class="mord">2</span></span></span></span>';
+    const display = `<span class="katex-display">${katex}</span>`;
+    expect(bodyWords(`<p>Over ${katex} the line,</p>${display}<p>and ${katex}${katex} done.</p>`)).toBe(5);
+  });
 });
 
 describe('leadAndRest', () => {

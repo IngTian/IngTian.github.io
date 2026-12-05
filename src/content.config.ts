@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { publications } from './data/profile';
 import { KIND_KEYS } from './data/writing';
+import { WRITING_DIR } from './lib/obsidian';
 import { PAPERS_DIR } from './lib/paperMarkdown/names';
 import { FIGURES } from './lib/writingCovers';
 
@@ -38,7 +39,7 @@ const isoDate = (field: string) =>
  * dropped in silence.
  */
 const writing = defineCollection({
-  loader: glob({ base: './src/content/writing', pattern: '**/*.md' }),
+  loader: glob({ base: `./${WRITING_DIR}`, pattern: '**/*.md' }),
   schema: z.strictObject({
     title: z.string(),
     date: isoDate('date'),
