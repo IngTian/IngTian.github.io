@@ -110,10 +110,25 @@ const { Content } = await render(entry);
   .wp-body :global(blockquote) { margin-top: 1.8em; padding: 0.7em 0; font-size: 22px; line-height: 1.45; font-style: italic;
     color: var(--ink-1); border-block: 1px solid rgba(var(--hairline-rgb), 0.35); text-wrap: balance; }
   .wp-body :global(blockquote p + p) { margin-top: 0.5em; }
-  .wp-body :global(blockquote + p:has(> strong:first-child)) { margin-top: 0.85em; text-align: right; font: 12px/1.6 var(--font-mono); letter-spacing: 0.04em;
-    color: var(--ink-3); }
-  .wp-body :global(blockquote + p:has(> strong:first-child)::before) { content: '— '; }
-  .wp-body :global(blockquote + p:has(> strong:first-child) strong) { font-weight: 400; color: var(--ink-1); }
+  .wp-body :global(blockquote:not(:has(> h4:first-child)) + p:has(> strong:first-child)) { margin-top: 0.85em; text-align: right;
+    font: 12px/1.6 var(--font-mono); letter-spacing: 0.04em; color: var(--ink-3); }
+  .wp-body :global(blockquote:not(:has(> h4:first-child)) + p:has(> strong:first-child)::before) { content: '— '; }
+  .wp-body :global(blockquote:not(:has(> h4:first-child)) + p:has(> strong:first-child) strong) { font-weight: 400; color: var(--ink-1); }
+
+  /* A QUOTE THAT OPENS WITH A FOURTH-LEVEL HEADING IS AN ASIDE, not a quote: a boxed note in the body's own face, upright,
+     the heading its label (an Obsidian callout's title, converted to `> #### The math: …`), on the ground a code block
+     takes. It names no source, so the paragraph after it is prose whatever it opens with (the source rule above skips
+     it). The label keeps its case: an h4 is set in capitals, which would turn its maths' letters into others. */
+  .wp-body :global(blockquote:has(> h4:first-child)) { padding: 14px 18px 16px; font-size: 16px; line-height: 1.6; font-style: normal;
+    color: var(--ink-2); text-wrap: pretty; border: 1px solid rgba(var(--hairline-rgb), 0.35); border-radius: 4px;
+    background: rgba(var(--hairline-rgb), 0.05); }
+  .wp-body :global(blockquote:has(> h4:first-child) > * + *) { margin-top: 0.7em; }
+  .wp-body :global(blockquote > h4:first-child) { margin: 0; text-transform: none; letter-spacing: 0.02em; }
+
+  /* A highlight (`<mark>`, an Obsidian `==…==` converted) is the research routes' one highlight style, still here: an
+     underline band in the sheet's --sheet-ul, never the browser's yellow. */
+  .wp-body :global(mark) { color: var(--ink-1); background: linear-gradient(var(--sheet-ul), var(--sheet-ul)) left bottom / 100% 0.3em no-repeat;
+    padding-bottom: 0.02em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
   /* Code: Shiki writes its theme as INLINE style (a dark slab and a palette of token colours), and seal red is the
      only colour on the sheet, so a fence goes monochrome; inline style is beaten only by !important. Overflow scrolls

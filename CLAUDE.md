@@ -261,7 +261,7 @@ tools/vendor-projects.mjs           # the ONLY thing that touches the network, r
 
 ### Routes
 
-`npm run build` prints `9 page(s) built`; check this table against that, and `ls src/pages` beats both.
+`npm run build` prints `10 page(s) built` (each writing piece is a page); check this table against that, and `ls src/pages` beats both.
 
 | Route | What it is |
 | --- | --- |
@@ -676,6 +676,11 @@ might have lots of writings"*.
   `lib/writingCovers.ts`).
 - **A quote's source is the paragraph straight after it that opens with the source's name in bold**, styled by
   position (right-set, in mono) so the markdown stays plain; the favourite quotes are written so.
+- **A quote that opens with `####` is an aside**, not a quote: a boxed note, upright, the heading its label, and no
+  source after it. An Obsidian callout (`> [!property] The math: …`) converts to one (`> #### The math: …`); a
+  `[!quote]` callout converts to a quote and its bold source. **A highlight is `<mark>`** (an Obsidian `==…==`),
+  drawn as the research routes' underline. Both are by position or by element in `pages/writing/[...slug].astro`,
+  never a class; *My Trading Philosophy* uses both.
 
 ## Papers are files
 
